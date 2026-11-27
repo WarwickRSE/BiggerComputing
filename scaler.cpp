@@ -60,10 +60,10 @@ int main(int argc, char** argv){
     float tmp;
     tmp = atof(argv[1]);
     //Sanity check
-    if(tmp > 0.001 && tmp <= 100.0){
+    if(tmp >= 0.0 && tmp <= 100.0){
       startupTime = tmp;
     }else{
-      throw std::runtime_error("Bad arg 1 - float between 0.001 and 100");
+      throw std::runtime_error("Bad arg 1 - float between 0.0 and 100");
     }
     tmp = atof(argv[2]);
     //Sanity check
