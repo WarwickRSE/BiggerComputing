@@ -88,7 +88,7 @@ int main(int argc, char** argv){
     //Default case, leave as above
   }
 
-  timer myTimer;
+  timer myTimer, allTimer;
 
   MPI_Init(NULL, NULL);
 
@@ -103,6 +103,7 @@ int main(int argc, char** argv){
   if(rank == 0){
     std::cout<<"Initialising run"<<std::endl;
     myTimer.begin();
+    allTimer.begin();
   }
   // "Initialising step"
   // Model 1: 0.1 seconds vs 3 below
@@ -134,6 +135,8 @@ int main(int argc, char** argv){
   if(rank == 0){
     std::cout<<"Iteration took";
     myTimer.print_current_time();
+    std::cout<<"Total time";
+    allTimer.print_current_time();
   }
 
   MPI_Finalize();
