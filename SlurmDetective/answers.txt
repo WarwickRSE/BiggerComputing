@@ -1,0 +1,25 @@
+
+Example 1:
+
+MPI. This is _partly_ indicated by the choice to set `ntasks-per-node`, but is more strongly
+proven by asking for 2 nodes. Of the 'standard options' only MPI can go between nodes.
+
+
+Example 2:
+
+OpenMP _or_ similar. The setting of `OMP_NUM_THREADS` is a strong indication BUT this is
+just a variable. A sensible code will use it to set the number of threads, but this is
+not guaranteed. Launching without srun means that either this script is broken, or we
+expect to use threads, not MPI.
+
+
+Example 3:
+
+GPU based, as a GPU is requested. However, we can also see that a lot of CPU
+use is expected, so we might call this a hybrid CPU-GPU
+
+
+Example 4:
+
+A trick. The SLURM directives are erroneous and we have to look at the actual run
+line. This one, naively, uses 8 CPUs regardless of what we set.
