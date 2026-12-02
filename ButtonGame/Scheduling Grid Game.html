@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scheduling Grid Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly classroom tool, calm and clear
+   IDEA: the printed graph-paper game sheet with red counters
+   PICTURE: the grid itself, large, at the top
+   COLOUR and TYPE: white paper, blue rules, grey bands, red counters; Figtree
+   LAYOUT: modest title, scenario picker, grid full width, controls and tally beneath */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#12161c);--ink:light-dark(#111418,#e9edf2);--muted:light-dark(#5a6470,#9aa5b1);
+  --rule:light-dark(#5b9bd5,#3f77ab);--band:light-dark(#e4e6ea,#1c222a);--paper:light-dark(#ffffff,#12161c);
+  --red:#db3b26;--redEdge:light-dark(#b42e1c,#ff6a52);--warn:light-dark(#fde8e4,#3a1b17);--ok:light-dark(#2f7d4f,#6fd39a);
+  --ctl:light-dark(#f3f5f8,#1b2129);--ctlb:light-dark(#c9d1db,#33404d);--sel:light-dark(#1d4f80,#9cc8f0);--selInk:light-dark(#fff,#0b1520)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px;text-wrap:balance;font-weight:700}
+.sub{margin:0 0 18px;color:var(--muted);max-width:70ch}
+.scn{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.scn button[aria-pressed=true]{background:var(--sel);color:var(--selInk);border-color:var(--sel)}
+.rules{margin:0 0 16px;padding:10px 14px;border-left:3px solid var(--rule);background:var(--ctl);border-radius:0 8px 8px 0}
+.rules b{display:block;font-size:14px;color:var(--muted)}
+.rules code{font:600 16px/1.6 Figtree,system-ui,sans-serif;word-spacing:.15em;overflow-wrap:anywhere}
+.sheet{border:1px solid var(--rule);border-radius:4px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+.row{display:grid;grid-template-columns:3.2em repeat(var(--n),minmax(0,1fr)) 4.2em}
+.row>div{border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);position:relative}
+.row>div:last-child{border-right:0}
+.row:last-child>div{border-bottom:0}
+.row:nth-child(even) .cell{background:var(--band)}
+.head>div{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.3em 2px;text-align:center}
+.head .t{font-size:clamp(16px,2.6vw,30px);line-height:1.1}
+.head .needs{font-size:12px;line-height:1.2;color:var(--muted);min-height:1.2em}
+.head .lab,.head .cnt{font-size:13px;color:var(--muted);font-weight:600}
+.lab,.cnt{display:grid;place-items:center;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cnt{font-weight:700;color:var(--ink)}
+.cnt.over{background:var(--warn);color:var(--red)}
+.cell{aspect-ratio:5/3;cursor:pointer;outline:none}
+.cell:focus-visible{box-shadow:inset 0 0 0 3px var(--ink)}
+.row.over .cell{background-image:linear-gradient(var(--warn),var(--warn))}
+.dot{position:absolute;inset:0;margin:auto;height:92%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ef5a43,var(--red) 60%);box-shadow:0 1px 0 var(--redEdge);cursor:grab;display:grid;place-items:center;color:#fff;font-weight:700;font-size:clamp(13px,2vw,22px)}
+.dot.bad{background:repeating-linear-gradient(45deg,var(--red) 0 6px,#a82615 6px 12px);box-shadow:0 0 0 3px var(--ink)}
+.dot.lift{opacity:.35}
+.ghost{position:fixed;pointer-events:none;border-radius:50%;background:var(--red);opacity:.9;z-index:9;transform:translate(-50%,-50%) scale(1.08);box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.cell.target{box-shadow:inset 0 0 0 3px var(--red)}
+.panel{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;margin-top:22px;align-items:start}
+.ctrls{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:end}
+label{display:grid;gap:4px;font-size:14px;color:var(--muted);font-weight:600}
+input[type=number]{width:6.5em;font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--ctlb);border-radius:8px;background:var(--paper);color:var(--ink)}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border:1px solid var(--ctlb);border-radius:8px;background:var(--ctl);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--rule)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--rule);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.tally{border-top:3px solid var(--red);padding-top:10px}
+.big{font-size:clamp(32px,5vw,48px);font-weight:700;line-height:1.05}
+.tally p{margin:4px 0;color:var(--muted)}
+.tally b{color:var(--ink)}
+.tally ul{margin:6px 0 0;padding-left:1.2em;color:var(--red)}
+.status.ok{color:var(--ok);font-weight:600}
+.help{margin-top:18px;font-size:14px;color:var(--muted)}
+@media(max-width:600px){.panel{grid-template-columns:1fr}.row{grid-template-columns:2.2em repeat(var(--n),minmax(0,1fr)) 2.6em}.lab,.cnt{font-size:12px}.head .lab,.head .cnt{font-size:11px}.head .needs{font-size:9px}}
+</style>
+</head>
+<body>
+<main class="band">
+  <h1>Scheduling grid</h1>
+  <p class="sub">Each column is a task and each row is a time step. Put one counter in every column. A task can only go in a step after every task it depends on, and no step can hold more counters than there are processors.</p>
+
+  <div class="scn" id="scn" role="group" aria-label="Scenario"></div>
+  <div class="rules"><b id="rulesTitle"></b><code id="rulesText"></code></div>
+
+  <div class="sheet" id="sheet" aria-label="Scheduling grid"></div>
+
+  <div class="panel">
+    <div>
+      <div class="ctrls">
+        <label for="nSteps">Time steps<input id="nSteps" type="number" min="1" max="40" value="6"></label>
+        <label for="nProcs">Processors<input id="nProcs" type="number" min="1" max="10" value="4"></label>
+      </div>
+      <div class="ctrls" style="margin-top:12px">
+        <button id="undo" type="button">Undo</button>
+        <button id="clear" type="button">Clear grid</button>
+        <button id="best" type="button">Show best possible</button>
+        <button id="solve" type="button">Fill in best solution</button>
+      </div>
+      <p class="help">Click or tap an empty square to place a counter. Click a counter to remove it, or drag it to another square. Counters that break a rule get a black ring and stripes. "Fill in best solution" replaces your counters with one of the fastest schedules; Undo brings yours back. The small text under each letter says which tasks must finish first.</p>
+    </div>
+    <div class="tally" aria-live="polite">
+      <div class="big" id="span">0 steps</div>
+      <p>Time to finish (last step with a counter)</p>
+      <p><b id="placed">0</b> of <b id="ntask">10</b> tasks placed · busiest step uses <b id="peak">0</b></p>
+      <p id="bestLine" hidden>Best possible: <b id="bestN"></b></p>
+      <p class="status" id="status"></p>
+      <ul id="problems"></ul>
+    </div>
+  </div>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const sheet = $('sheet');
+const KEY = 'sched-grid-v2';
+const N = 10;
+const L = i => String.fromCharCode(65+i);
+const I = ch => ch.charCodeAt(0) - 65;
+
+// deps: task -> list of tasks that must finish first
+const SCN = [
+  {id:'demo', name:'Demo', text:'Nothing depends on anything else. Remember, only 4 counters in a row!', deps:{}},
+  {id:'s1', name:'Scenario 1', text:'A→B;  B→C;  C→D;  D→E;  F→G;  G→H;  H→I;  I→J',
+    deps:{B:'A',C:'B',D:'C',E:'D',G:'F',H:'G',I:'H',J:'I'}},
+  {id:'s2', name:'Scenario 2', text:'A → [B, C, D, E];  E→F;  F → [G, H, I, J]   (all of B, C, D and E depend on A, etc.)',
+    deps:{B:'A',C:'A',D:'A',E:'A',F:'E',G:'F',H:'F',I:'F',J:'F'}},
+  {id:'s3', name:'Scenario 3', text:'[A, B, C] → D;  D → [E, F, G];  G → [H, I, J]   (D depends on all of A, B and C, etc.)',
+    deps:{D:'ABC',E:'D',F:'D',G:'D',H:'G',I:'G',J:'G'}},
+  {id:'s4', name:'Scenario 4', text:'A → [B, C, D, E, F, G, H, I];  I→J',
+    deps:{B:'A',C:'A',D:'A',E:'A',F:'A',G:'A',H:'A',I:'A',J:'I'}}
+];
+const fresh = id => ({scn:id, rows:6, procs:4, on:[], showBest:false});
+let S = load() || fresh('demo');
+let hist = [];
+
+function copy(o){ return JSON.parse(JSON.stringify(o)); }
+function load(){ try{ const v = JSON.parse(localStorage.getItem(KEY)); return v && Array.isArray(v.on) && SCN.some(s => s.id === v.scn) ? v : null; }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function snap(){ hist.push(copy(S)); if(hist.length > 100) hist.shift(); }
+const scn = () => SCN.find(s => s.id === S.scn);
+const needs = c => [...(scn().deps[L(c)] || '')].map(I);
+const has = (c,r) => S.on.includes(c+','+r);
+const parse = k => k.split(',').map(Number);
+
+// Fewest steps possible: breadth-first search over sets of finished tasks
+// Returns {steps, plan} where plan[r] lists the tasks run in step r, or null
+function bestPlan(){
+  const full = (1<<N) - 1, need = Array.from({length:N}, (_,c) => needs(c).reduce((m,d) => m | 1<<d, 0));
+  let level = [0]; const parent = new Map([[0, -1]]);
+  while(!parent.has(full)){
+    const next = [];
+    for(const done of level){
+      const ready = []; for(let c = 0; c < N; c++) if(!(done>>c&1) && (need[c] & done) === need[c]) ready.push(c);
+      const k = Math.min(S.procs, ready.length);
+      const pick = (start, mask, left) => {
+        if(!left){ const m = done|mask; if(!parent.has(m)){ parent.set(m, done); next.push(m); } return; }
+        for(let i = start; i <= ready.length-left; i++) pick(i+1, mask | 1<<ready[i], left-1);
+      };
+      pick(0, 0, k);
+    }
+    if(!next.length) return null;
+    level = next;
+  }
+  const plan = [];
+  for(let m = full; m !== 0; m = parent.get(m)){
+    const step = m & ~parent.get(m);
+    plan.unshift(Array.from({length:N}, (_,c) => c).filter(c => step>>c&1));
+  }
+  return {steps:plan.length, plan};
+}
+function bestSteps(){ const p = bestPlan(); return p ? p.steps : null; }
+
+function renderScn(){
+  $('scn').innerHTML = SCN.map(s => `<button type="button" data-id="${s.id}" aria-pressed="${s.id===S.scn}">${s.name}</button>`).join('');
+  $('rulesTitle').textContent = scn().name;
+  $('rulesText').textContent = scn().text;
+}
+
+function render(){
+  renderScn();
+  sheet.style.setProperty('--n', N);
+  const counts = Array.from({length:S.rows}, (_,r) => S.on.filter(k => parse(k)[1] === r).length);
+  const rowsOf = Array.from({length:N}, (_,c) => S.on.filter(k => parse(k)[0] === c).map(k => parse(k)[1]));
+
+  // Check rules
+  const problems = [], bad = new Set();
+  for(let c = 0; c < N; c++){
+    if(rowsOf[c].length > 1){ problems.push(`Task ${L(c)} has ${rowsOf[c].length} counters; it needs exactly one.`); rowsOf[c].forEach(r => bad.add(c+','+r)); }
+    if(!rowsOf[c].length) continue;
+    const r = Math.min(...rowsOf[c]);
+    for(const d of needs(c)){
+      if(!rowsOf[d].length){ problems.push(`Task ${L(c)} is placed but ${L(d)}, which it depends on, isn't yet.`); rowsOf[c].forEach(x => bad.add(c+','+x)); }
+      else if(Math.max(...rowsOf[d]) >= r){ problems.push(`Task ${L(c)} must come after ${L(d)}, in a later step.`); rowsOf[c].forEach(x => bad.add(c+','+x)); }
+    }
+  }
+  counts.forEach((v,r) => { if(v > S.procs) problems.push(`Step ${r+1} has ${v} counters but only ${S.procs} processor${S.procs>1?'s':''}.`); });
+
+  let h = '<div class="row head"><div class="lab">Step</div>' +
+    Array.from({length:N}, (_,c) => { const n = needs(c); return `<div><span class="t">${L(c)}</span><span class="needs">${n.length ? 'after ' + n.map(L).join(',') : ''}</span></div>`; }).join('') +
+    '<div class="cnt">Used</div></div>';
+  for(let r = 0; r < S.rows; r++){
+    const over = counts[r] > S.procs;
+    h += `<div class="row${over?' over':''}"><div class="lab">${r+1}</div>` +
+      Array.from({length:N}, (_,c) => {
+        const on = has(c,r), b = bad.has(c+','+r);
+        return `<div class="cell" tabindex="0" role="button" data-c="${c}" data-r="${r}" aria-label="Task ${L(c)}, step ${r+1}, ${on?(b?'counter breaking a rule':'counter'):'empty'}">${on?`<span class="dot${b?' bad':''}">${b?'!':''}</span>`:''}</div>`;
+      }).join('') + `<div class="cnt${over?' over':''}">${counts[r]}</div></div>`;
+  }
+  sheet.innerHTML = h;
+
+  const used = S.on.map(k => parse(k)[1]);
+  const span = used.length ? Math.max(...used) + 1 : 0;
+  const placed = rowsOf.filter(x => x.length).length;
+  $('span').textContent = span + (span === 1 ? ' step' : ' steps');
+  $('placed').textContent = placed; $('ntask').textContent = N;
+  $('peak').textContent = Math.max(0, ...counts);
+
+  const best = bestSteps();
+  const solved = !problems.length && placed === N;
+  $('bestLine').hidden = !(S.showBest || solved);
+  $('bestN').textContent = best === null ? 'not possible' : best + (best === 1 ? ' step' : ' steps');
+  $('best').disabled = S.showBest || solved;
+
+  const st = $('status');
+  if(solved){
+    st.className = 'status ok';
+    st.textContent = span === best ? `Solved in ${span} steps. That's the fastest possible!` : `Valid schedule in ${span} steps. Can you do it in fewer?`;
+  } else if(!problems.length){
+    st.className = 'status';
+    st.textContent = placed ? `No problems so far. Still to place: ${rowsOf.map((x,c) => x.length ? '' : L(c)).filter(Boolean).join(', ')}.` : 'Start by placing tasks that don\'t depend on anything.';
+  } else { st.className = 'status'; st.textContent = ''; }
+  $('problems').innerHTML = problems.map(p => `<li>${p}</li>`).join('');
+
+  $('nSteps').value = S.rows; $('nProcs').value = S.procs;
+  $('undo').disabled = !hist.length;
+  save();
+}
+
+function toggle(c,r){ snap(); const k = c+','+r; S.on = has(c,r) ? S.on.filter(x => x !== k) : [...S.on, k]; render(); }
+function move(c,r,c2,r2){ if(has(c2,r2)) return; snap(); S.on = S.on.filter(x => x !== c+','+r); S.on.push(c2+','+r2); render(); }
+
+$('scn').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b || b.dataset.id === S.scn) return;
+  snap(); S = {...fresh(b.dataset.id), rows:S.rows, procs:S.procs}; render();
+});
+
+// Pointer: tap toggles, drag moves a counter
+let drag = null;
+sheet.addEventListener('pointerdown', e => {
+  const cell = e.target.closest('.cell'); if(!cell || e.button > 0) return;
+  drag = {c:+cell.dataset.c, r:+cell.dataset.r, x:e.clientX, y:e.clientY, moved:false, dot:cell.querySelector('.dot'), ghost:null, target:null};
+  sheet.setPointerCapture(e.pointerId);
+});
+sheet.addEventListener('pointermove', e => {
+  if(!drag || !drag.dot) return;
+  if(!drag.moved && Math.hypot(e.clientX-drag.x, e.clientY-drag.y) < 6) return;
+  if(!drag.moved){
+    drag.moved = true;
+    const b = drag.dot.getBoundingClientRect();
+    const g = document.createElement('div'); g.className = 'ghost';
+    g.style.width = b.width+'px'; g.style.height = b.height+'px';
+    document.body.appendChild(g); drag.ghost = g; drag.dot.classList.add('lift');
+  }
+  drag.ghost.style.left = e.clientX+'px'; drag.ghost.style.top = e.clientY+'px';
+  const under = document.elementFromPoint(e.clientX, e.clientY);
+  const t = under && under.closest ? under.closest('.cell') : null;
+  if(drag.target && drag.target !== t) drag.target.classList.remove('target');
+  drag.target = (t && !t.querySelector('.dot')) ? t : null;
+  if(drag.target) drag.target.classList.add('target');
+});
+function endDrag(cancel){
+  if(!drag) return;
+  const d = drag; drag = null;
+  if(d.ghost) d.ghost.remove();
+  if(d.target) d.target.classList.remove('target');
+  if(cancel){ if(d.dot) d.dot.classList.remove('lift'); return; }
+  if(!d.moved) toggle(d.c, d.r);
+  else if(d.target) move(d.c, d.r, +d.target.dataset.c, +d.target.dataset.r);
+  else d.dot.classList.remove('lift');
+}
+sheet.addEventListener('pointerup', () => endDrag(false));
+sheet.addEventListener('pointercancel', () => endDrag(true));
+
+sheet.addEventListener('keydown', e => {
+  const cell = e.target.closest('.cell'); if(!cell) return;
+  const c = +cell.dataset.c, r = +cell.dataset.r;
+  if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggle(c,r); focusCell(c,r); return; }
+  const mv = {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(mv){ e.preventDefault(); focusCell(Math.min(N-1,Math.max(0,c+mv[0])), Math.min(S.rows-1,Math.max(0,r+mv[1]))); }
+});
+function focusCell(c,r){ const el = sheet.querySelector(`.cell[data-c="${c}"][data-r="${r}"]`); if(el) el.focus(); }
+
+function num(id, lo, hi, key){
+  $(id).addEventListener('change', () => {
+    const v = Math.min(hi, Math.max(lo, parseInt($(id).value,10) || lo));
+    if(v === S[key]){ $(id).value = v; return; }
+    snap(); S[key] = v;
+    if(key === 'rows') S.on = S.on.filter(k => parse(k)[1] < v);
+    render();
+  });
+}
+num('nSteps',1,40,'rows'); num('nProcs',1,10,'procs');
+
+$('undo').addEventListener('click', () => { if(hist.length){ S = hist.pop(); render(); } });
+$('clear').addEventListener('click', () => { if(S.on.length){ snap(); S.on = []; S.showBest = false; render(); } });
+$('best').addEventListener('click', () => { S.showBest = true; render(); });
+$('solve').addEventListener('click', () => {
+  const p = bestPlan(); if(!p) return;
+  snap();
+  S.rows = Math.max(S.rows, p.steps);
+  S.on = p.plan.flatMap((cs, r) => cs.map(c => c+','+r));
+  render();
+});
+document.addEventListener('keydown', e => { if((e.ctrlKey||e.metaKey) && e.key === 'z' && !e.target.matches('input')){ e.preventDefault(); $('undo').click(); } });
+
+render();
+}
+</script>
+</body>
+</html>
