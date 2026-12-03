@@ -1,4 +1,11 @@
-# Support Code for Bigger Computing Workshop
+# Code Scaling Examples
+
+These sample codes show how programs behave when given more resources.
+They are designed to 'scale' in particular ways to illustrate this.
+
+First, we need to build the programs and understand them. Then we can
+run them, record the timings, and see how they respond when given more
+cores to work with.
 
 ## scaler.cpp
 
@@ -15,6 +22,16 @@ Example:
 mpic++ scaler.cpp -o scaler
 mpiexec -n 4 scaler 1.0 4.0
 ```
+
+## plot\_scalings.sh
+
+This uses the program scaler, which we just built, and runs one of 4 'example' scenarios.
+The default is a mixed one, with multiple factors. There is also 'perfect' and
+'ok', plus 'startup' which shows a problem we can run into if we just reduce our
+runtime to examine scaling, but we have some irreducible startup delay.
+
+The default script tests on 1 to 8 cores. If you have access to more, you may
+want to edit the loop to go further.
 
 ## scaler\_omp.cpp
 
