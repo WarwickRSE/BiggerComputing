@@ -1,5 +1,11 @@
 # Scheduling Simulator
 
+## About the tool
+
+This tool uses a static webpage (all the code just runs in your browser) with no need
+for a server. You can just download the html and open it in your favorite web-browser
+and it should all work (unless you use script blockers).
+
 ## About the task
 
 Schedule the tasks from A to J using a restricted number of processors (simultaneous
