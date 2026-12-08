@@ -25,7 +25,7 @@ I throw darts at my square over and over. They all land inside the square
 and cover it uniformly. Then the fraction which fall inside the circle is
 the ratio of the areas:
 
-![A circle, drawn inside a square, and spotted with some darts](./darts.png)
+![A circle, drawn inside a square, and spotted with some darts](./Darts.png)
 
 Fraction = pi / 4
 
