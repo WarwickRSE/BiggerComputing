@@ -16,6 +16,8 @@ transfer_1(){
 
 # Run the function and time it
 TIMEFORMAT="%2Us vs %2Rs"
+echo "Time taken shown as User versus Real"
+echo "This means how much time was spent working, versus how much went by"
 echo "Transfering as 30x1MB"
 time transfer_30
 echo "Transfering as 1x30MB"
