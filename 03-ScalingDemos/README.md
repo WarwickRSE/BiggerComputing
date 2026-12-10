@@ -9,9 +9,13 @@ cores to work with.
 
 ## scaler.cpp
 
+This is a simple parallel code. It scales exactly as we command, 
+because the "work" it does is just timed waits. We can use this
+to explore scaling in a controlled fashion.
+
 Compile with C++ MPI aware compiler. Run with mpiexec.
 
-Takes 0, 2 or 3 args:
+The code takes 0, 2 or 3 args:
 
 - 0: run with some defaults
 - 2: initialisation time in Seconds, then main iteration time in Seconds
@@ -33,11 +37,43 @@ runtime to examine scaling, but we have some irreducible startup delay.
 The default script tests on 1 to 8 cores. If you have access to more, you may
 want to edit the loop to go further.
 
+Run the scenarios and look at the scaling plots. How do the examples react
+when given more resources? Can you extract the scaling behaviour from the data?
+For instance, if we double the cores from 2 to 4, do we get twice as fast?
+
+### Tricky Case
+
+We've included a "startup delay" to model a code which has to e.g. read some inputs before
+running the parallel part. The idea is that this part takes "about as long" in a test
+job as it does in a real one.
+Thus if we 'scale down' for a test job by just reducing the time taken by the
+parallel part, so it takes only "about as long"
+as this start-up section, we get apparently very bad scaling, even if the real part
+scales perfectly. 
+
+You can explore this effect by running the code directly, with perfect scaling but
+different ratios between the times taken. For example
+
+```
+# Scales perfectly, 100% of ideal, costly startup
+# Start-up time 2 seconds. Parallel part 2-seconds on one core
+mpiexec -n <1,2,4,8> scaler 2.0 2.0 1.0
+
+# Scales perfectly, 100% of ideal, less costly startup
+mpiexec -n <1,2,4,8> scaler 0.5 2.0 1.0
+```
+
+
 ## scaler\_omp.cpp
+
+This code runs a series of tasks, by parallelising a single loop
+using OpenMP (threads). In this case each task takes a certain amount
+of time, and we see, like in the ButtonGame, how the number of tasks
+and the number of processors interplay.
 
 Compile with OpenMP aware compiler.
 
-Takes 0, 2 or 3 args:
+The code takes 0, 2 or 3 args:
 
 - 0: run with some defaults
 - 2: initialisation time in Seconds, then per-task time in Seconds
@@ -49,27 +85,31 @@ g++ scaler_omp.cpp -fopenmp -o scaler_omp
 OMP_NUM_THREADS=16 ./scaler_omp 1.0 1.0 17
 ```
 
-## Example 'exercises'
+## plot\_scalings\_omp.sh
 
-For MPI, the obvious thing is to explore how the parallel fraction dictates the speedup, and to plot
-a speedup graph using, for example, these sets of parameters:
+Here we show how we ca
+
+### Trickier Example
+
+Task-based systems, with not many tasks, get interesting when we can't evenly divide into batches.
+For instance, suppose we have 8 threads and 17 tasks. 7 of our threads will need to run
+2 tasks each. One will have to run 3. The others will only sit idle.
+
+This is fine on a normal computer, but on a Cluster, we'll have to ask for 8 CPUs, 
+and 7 of them will be idle for 33% of our runtime. Is this efficient?
+
+Try running these examples. Which one has the least processor idle time?
+(You can work this out by multiplying the total time by the number of threads.
+The optimal is 17-core-seconds)
+
+```CPP
+OMP_NUM_THREADS=16 ./scaler_omp 1.0 1.0 17
+OMP_NUM_THREADS=8 ./scaler_omp 1.0 1.0 17
+OMP_NUM_THREADS=9 ./scaler_omp 1.0 1.0 17
+OMP_NUM_THREADS=17 ./scaler_omp 1.0 1.0 17
 ```
-# Scales well, 90% of ideal, zero startup
-mpiexec -n <1,2,4,8> scaler 0.0 4.0 0.9
 
-#Scales poorly, 60% of ideal, zero startup
-mpiexec -n <1,2,4,8> scaler 0.0 4.0 0.6
-```
 
-The other angle is to illustrate how the 'startup delay' complicates assessing scaling. This models
-things like reading input files and so on, wheras the parallel fraction is more about the scaling
-behaviour for the main code. Technically both fit into the 'serial fraction' but they are distinct
-a lot of the time
-
-For OpenMP, an interesting thing to look at is the task-cpu balance. For example, 16 threads and 17 tasks means
-an entire 15 threads sit idle. If one is matching this to processors, we've produced a poor load-balance, and are
-now idling 15 processors - we could use 9 procs, get the work done, and be far more efficient.
-So one interesting thing to plot is the total CPU time elapsed versus thread count. 
 
 
 
