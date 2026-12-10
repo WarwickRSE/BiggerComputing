@@ -1,0 +1,7 @@
+Here's what the queue looks like when it's completed part of the array
+
+[phsmbb@vulcan2 10-JobArray]$ squeue -u $USER
+             JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON)
+        6753065_13   compute array.sl   phsmbb CG       0:00      1 taskfarm187
+   6753065_[23-31]   compute array.sl   phsmbb PD       0:00      1 (Resources)
+        6753065_22   compute array.sl   phsmbb  R       0:00      1 taskfarm189
