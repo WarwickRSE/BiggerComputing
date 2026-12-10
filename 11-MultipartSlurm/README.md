@@ -9,7 +9,7 @@ This is also discussed in [our docs](https://docs.scrtp.warwick.ac.uk/taskfarm-p
 
 ## A simple loop
 
-The submission script simple\_loop.slurm runs the same
+The submission script `simple_loop.slurm` runs the same
 pi.py program as before, but this time it expects a single
 integer to be passed for its 'id', rather than this being
 part of a job array. We run 32 rounds of the program and
@@ -22,7 +22,7 @@ it is doing and how it works?
 
 Sometimes we might think we can better juggle our resources
 than we can explain how to the scheduler. The submission
-script background\_loop.slurm lets us run the program
+script `background_loop.slurm` lets us run the program
 on 4 processors at a time, and then combine them like before.
 
 NOTE: if you are managing a lot of jobs see the next section
@@ -32,10 +32,10 @@ Try submitting this and viewing the output. Do you see what
 it is doing and how it works?
 
 A few hints:
-- seq with 3 arguments is the start, stride and end
-- '&' at the end of a command leaves it running in the background
-- wait means wait until all background commands finish
-- date +"%T.%3N" prints the current time with milliseconds
+- `seq` with 3 arguments is the start, stride and end
+- `&` at the end of a command leaves it running in the background
+- `wait` means wait until all background commands finish
+- `date +"%T.%3N"` prints the current time with milliseconds
 
 ## More complicated examples
 
