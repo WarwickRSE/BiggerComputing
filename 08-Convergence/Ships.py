@@ -1,3 +1,4 @@
+#! /usr/bin/env python3
 import numpy as np
 from math import floor
 import matplotlib.pyplot as plt
