@@ -46,6 +46,19 @@ quickjob 1
 python collect.py 31
 ```
 
+## More Arrays
+
+The array specification can be more complicated if you wish. The
+syntax is a bit like that for an array slice in Python, so we could have
+`--array=10-20:2` to get `10 12 14 ...20` or we could give specific values
+like `--array=1,3,7`
+
+## Lists of input files
+
+If you do have the scenario in the introduction above,
+[this section](https://docs.scrtp.warwick.ac.uk/taskfarm-pages/tf-slurm-pages/tf-arrays.html#processing-a-list-of-input-files)of the SCRTP docs might be helpful, which shows how to take a list, and pass a specified line from it
+into your job as an input file name.
+
 
 
 
