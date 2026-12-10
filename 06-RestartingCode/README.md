@@ -78,4 +78,16 @@ Everything here is like before, except that we add a segment
 - `:$id1` The colon separates 'notok' from the id, and here we plug in the variable `$id1`
 
 
+## Appyling this to your own Code
 
+If you have code you need to checkpoint and restart, do you see how you might apply this
+model there? What do you need to output to properly restart your code? Consider this
+(not-exhaustive) checklist to see:
+
+- [ ] Is there a 'sensible' place to stop your code?
+- [ ] What values need to be written out?
+- [ ] What precision do you need to write to?
+- [ ] Do you need a restart to be indistinguishable from a continuous run?
+- [ ] Is there hidden state like an RNG?
+- [ ] How big is your restart data?
+- [ ] Does your code write to /tmp and if so do those files need to be preserved?

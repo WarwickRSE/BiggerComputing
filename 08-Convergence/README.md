@@ -11,7 +11,7 @@ to 101 and need to find which.
 
 Try running the
 program (either python Ships.py, or just ./Ships.py). Do you see the problem
-in selecting the right one?
+in selecting which ship has the extra damage stat?
 
 Without "doing the maths" we could believe we have an answer long before we
 really do have confidence in it.
@@ -72,10 +72,6 @@ tell you how many trials you need to run.
 
 In most MCMC problems I believe the crux is sampling enough to be sure you model the underlying
 distribution.
-
-### Molecular Dynamics - classic Codes
-
-TBA
 
 ### "Plain" gridded or elements
 
