@@ -1,0 +1,21 @@
+10/12/2026 11:37 AM
+
+[phsmbb@taskfarm190 04-NetworkAndDiskSpeeds]$ ./DiskSpeeds.sh 
+Time taken shown as Real (clock) time
+Copying 1 GB from memory to storage
+1.88s
+Copying 1 GB from memory to /tmp
+0.42s
+Copying 1 GB from memory to /dev/shm
+0.34s
+
+
+[phsmbb@taskfarm190 04-NetworkAndDiskSpeeds]$ ./DiskSpeeds.sh 
+Time taken shown as Real (clock) time
+Copying 1 GB from memory to storage
+1.90s
+Copying 1 GB from memory to /tmp
+3.20s
+Copying 1 GB from memory to /dev/shm
+0.40s
+
