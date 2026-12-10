@@ -1,0 +1,22 @@
+10/12/2026 10:22 AM using `quickjob 4`
+[phsmbb@taskfarm190 04-NetworkAndDiskSpeeds]$ ./WriteSpeeds.sh 
+___________________________________________________________________________________
+Copying file in big chunks. This should take a few seconds
+1024+0 records in
+1024+0 records out
+1073741824 bytes (1.1 GB, 1.0 GiB) copied, 2.24483 s, 478 MB/s
+___________________________________________________________________________________
+Copying PART of file in small chunks. This should take a few seconds
+10240+0 records in
+10240+0 records out
+40960000 bytes (41 MB, 39 MiB) copied, 2.39541 s, 17.1 MB/s
+___________________________________________________________________________________
+Compare the rates on the commands above. How does the chunk size affect the answer?
+___________________________________________________________________________________
+Now we use the smaller chunk size, but allow buffering
+Copying PART of file in small chunks, buffered. This should take a few seconds
+102400+0 records in
+102400+0 records out
+409600000 bytes (410 MB, 391 MiB) copied, 0.766953 s, 534 MB/s
+___________________________________________________________________________________
+How much faster is the last, buffered version, than the middle one which flushes every 4kB?
