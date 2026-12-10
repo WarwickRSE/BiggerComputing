@@ -37,9 +37,20 @@ runtime to examine scaling, but we have some irreducible startup delay.
 The default script tests on 1 to 8 cores. If you have access to more, you may
 want to edit the loop to go further.
 
-Run the scenarios and look at the scaling plots. How do the examples react
+Run the scenarios as shown below and look at the scaling plots. How do the examples react
 when given more resources? Can you extract the scaling behaviour from the data?
 For instance, if we double the cores from 2 to 4, do we get twice as fast?
+
+```
+# A Mixed scenario
+./plot_scalings.sh
+
+# OR the perfect scenario
+./plot_scalings.sh perfect
+
+# Or one with only 'OK' scaling
+./plot_scalings.sh ok
+```
 
 ### Tricky Case
 
@@ -87,7 +98,32 @@ OMP_NUM_THREADS=16 ./scaler_omp 1.0 1.0 17
 
 ## plot\_scalings\_omp.sh
 
-Here we show how we ca
+Here we show how the balance between the part of the code which
+is parallel, here the main loop, and the part which is not. Like
+the previous script, this one runs several "scenarios". The example
+has a small serial component before the main loop. Perfect has
+only the main loop, here with 8 tasks, and so scales perfectly.
+Bad scaling has a large serial component.
+
+```
+# A Mixed scenario
+./plot_scalings_omp.sh
+
+# OR the perfect scenario
+./plot_scalings_omp.sh perfect
+
+# Or one with Bad scaling
+./plot_scalings_omp.sh bad
+```
+
+You might wonder whether there are costs to scheduling the tasks, and
+so whether a large number shows an overhead. On my machine it does
+not seem to. You run the example below to see on yours
+
+```
+# Very large number of tasks
+./plot_scalings_omp.sh overheads
+```
 
 ### Trickier Example
 
@@ -108,9 +144,6 @@ OMP_NUM_THREADS=8 ./scaler_omp 1.0 1.0 17
 OMP_NUM_THREADS=9 ./scaler_omp 1.0 1.0 17
 OMP_NUM_THREADS=17 ./scaler_omp 1.0 1.0 17
 ```
-
-
-
 
 
 
