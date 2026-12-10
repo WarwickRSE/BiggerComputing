@@ -40,4 +40,10 @@ instance by demanding flushes of the buffer after every tiny write.
 Try running the script `WriteSpeeds.sh` in a `quickjob 2` session. What do the results show?
 
 
+## If you have problems
+
+Since sometimes these examples don't work as expected, we have also added sample output
+from each as .txt files. Have a look at these if you either can't run the samples,
+or get unexpected results. 
+
 
