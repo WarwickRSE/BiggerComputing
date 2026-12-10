@@ -61,10 +61,10 @@ int main(int argc, char** argv){
     float tmp;
     tmp = atof(argv[1]);
     //Sanity check
-    if(tmp > 0.001 && tmp <= 100.0){
+    if(tmp >= 0.0 && tmp <= 100.0){
       startupTime = tmp;
     }else{
-      throw std::runtime_error("Bad arg 1 - float between 0.001 and 100");
+      throw std::runtime_error("Bad arg 1 - float between 0.0 and 100");
     }
     tmp = atof(argv[2]);
     //Sanity check
@@ -76,10 +76,10 @@ int main(int argc, char** argv){
     if(argc == 4){
       long tmp2;
       tmp2 = atoi(argv[3]);
-      if(tmp2 > 0 && tmp2 < 1000){
+      if(tmp2 > 0 && tmp2 < 10000){
         nTasks = tmp2;
       }else{
-        throw std::runtime_error("Bad arg 3 - int between 1 and 1000");
+        throw std::runtime_error("Bad arg 3 - int between 1 and 10000");
       }
     }
   }else if(argc > 1){
@@ -95,10 +95,11 @@ int main(int argc, char** argv){
   if(nThreadsStr) nThreads = atoi(nThreadsStr);
 
   std::cout<<"Will spawn "<<nThreads<<" threads"<<std::endl;
-  timer myTimer;
+  timer myTimer, allTimer;
 
   std::cout<<"Initialising run"<<std::endl;
   myTimer.begin();
+  allTimer.begin();
 
   // "Initialising step"
   // Model 1: 0.1 seconds vs 3 below
@@ -125,6 +126,7 @@ int main(int argc, char** argv){
 
   std::cout<<"Iteration took";
   myTimer.print_current_time();
-
+  std::cout<<"Total time";
+  allTimer.print_current_time();
 }
 
