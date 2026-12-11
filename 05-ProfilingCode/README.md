@@ -77,3 +77,11 @@ closely at the code and what it does.
 
 
 ## Profiling your own code
+The links in the introduction list profiling tools for a variety of languages. If you have some
+code you have written which you plan to run regularly, its polite to check that the difficult
+bits are as expected, and you haven't done something like the Python example above without
+noticing. 
+
+If you do this regularly, you might want to explore using a range of tools so that
+you always have one available on any systems you might use.
+
