@@ -1,0 +1,10 @@
+Flat profile:
+
+Each sample counts as 0.01 seconds.
+  %   cumulative   self              self     total           
+ time   seconds   seconds    calls  us/call  us/call  name    
+ 52.12      2.71     2.71    10000   271.00   271.00  function1(int)
+ 26.54      4.09     1.38    10000   138.00   138.00  function3(int)
+ 18.65      5.06     0.97    10000    97.00    97.00  function2(int)
+  2.69      5.20     0.14                             _init
+
