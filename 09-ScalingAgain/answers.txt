@@ -1,0 +1,106 @@
+
+Question 1:
+
+In general, the speedup comparison is NOT ENOUGH to answer the question completely.
+The reasons are given in the cases below.
+
+
+There are some blank lines between the answers, in case you want to look at only one at a time.
+
+Case 1:
+MPI code which seems to be scaling quite well. We might use the entire 32
+cores for this one, unless external factors indicate otherwise.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Case 2:
+Threaded Code, which scales excellently. However, the output indicated there
+are only 16 tasks. We much consider _how_ this test has been reduced from
+the real problem to see whether 16 cores is our maximum, or 32 can be used.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Case 3:
+MPI code which is scaling "OK". We'd be pretty happy running this on 4 cores, but
+8 might be inefficient, and 32 would not be warranted. The predicted speed-up,
+given that 95% of the code is parallel, is 1.0/ ( 1.0 - p + p/cores) for p=0.95.
+Plugging in p=0.95, and 4 cores we get 0.869, which is close to the sample result,
+but for 16 cores we'd expect the time taken to be only about 9 times less than on 1,
+for only a 57% efficiency.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Case 4:
+Threaded Code which scales excellently and has 64 tasks. We could use any thread count
+we like here.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Case 5:
+MPI code. This seems to scale very poorly, and might make us think we can barely use 4 cores.
+A closer look at the output indicates a possible issue though - the initialisation time
+is very high compared to the run time. This may be irreducible, but may indicate that
+our cut-down problem has been cut-down badly. In fact the "Iterations" scales perfectly.
+If that initial 1-second stays as 1-second in our "real" job, we might well be able to use
+all 32 cores efficiently.
+
+
+
