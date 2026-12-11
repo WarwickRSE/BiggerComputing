@@ -25,11 +25,11 @@ This is called [Amdahl's law](https://en.wikipedia.org/wiki/Amdahl's_law).
 
 For parallel codes, it can be written
 
+```
 Time-on-M cores =       Time-on-N-cores
-
                      ______________________
-
                      (1.0 + p * (1/s - 1.0)
+```
 
 where p is the fraction of the code which is parallel and
 s = M/N. Below, we always compare between 1 core and 4
@@ -38,10 +38,11 @@ so M=4 and N=1.
 To get the efficiency, we take the ratio of the total core-seconds
 from the two runs, i.e.
 
+```
 Efficiency =  Time-on-M-cores * M
              ____________________
               Time-on-N-cores * N
-
+```
 
 ## Benchmarking for Resource Estimates
 
