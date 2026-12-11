@@ -1,0 +1,24 @@
+Total score: 109654
+         70249 function calls in 1.007 seconds
+
+   Ordered by: cumulative time
+   List reduced from 18 to 15 due to restriction <15>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    1.007    1.007 code_to_profile.py:22(main)
+        1    0.000    0.000    0.997    0.997 code_to_profile.py:18(process_data)
+        1    0.001    0.001    0.997    0.997 {built-in method builtins.sum}
+    10001    0.002    0.000    0.996    0.000 code_to_profile.py:19(<genexpr>)
+    10000    0.002    0.000    0.995    0.000 code_to_profile.py:13(calculate_score)
+    10000    0.993    0.000    0.993    0.000 {method 'count' of 'list' objects}
+        1    0.000    0.000    0.010    0.010 code_to_profile.py:8(load_data)
+        1    0.002    0.002    0.010    0.010 code_to_profile.py:10(<listcomp>)
+    10000    0.003    0.000    0.008    0.000 random.py:290(randrange)
+    10000    0.003    0.000    0.005    0.000 random.py:237(_randbelow_with_getrandbits)
+    10236    0.001    0.000    0.001    0.000 {method 'getrandbits' of '_random.Random' objects}
+    10000    0.001    0.000    0.001    0.000 {method 'bit_length' of 'int' objects}
+        1    0.000    0.000    0.000    0.000 random.py:117(__init__)
+        1    0.000    0.000    0.000    0.000 random.py:126(seed)
+        1    0.000    0.000    0.000    0.000 {built-in method builtins.print}
+
+
