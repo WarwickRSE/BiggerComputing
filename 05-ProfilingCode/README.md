@@ -55,5 +55,25 @@ different timing results.
 
 ## Python example
 
+The script `code_to_profile.py` generates 1000 random numbers between 0 and 10,000
+and then counts the occurences of each. The final result is the sum of these, and
+has no real meaning.
+This code does nothing useful! But it also has an issue you might not notice
+when you're writing it. 
+
+Run the code, and profile it, using either `python code_to_profile.py` or just
+`./code_to_profile.py` either on your local machine or in a suitable interactive
+session.
+
+
+The problem might not be obvious from
+the initial profile, but if you look carefully, `calculate_score` seems to be taking a very
+long time compared to summing the values. We'd expect counting occurrences in a list to take
+a time proportional to the size of the list. Summing should take a similar amount of time. Thus
+its rather surprising to see these timings.
+
+You might be able to spot the problem by changing the length of the list, or by looking very
+closely at the code and what it does. 
+
 
 ## Profiling your own code
