@@ -1,0 +1,6 @@
+Time taken shown as User versus Real
+This means how much time was spent working, versus how much went by
+Transfering as 30x1MB
+2.44s vs 6.23s
+Transfering as 1x30MB
+0.07s vs 0.52s
