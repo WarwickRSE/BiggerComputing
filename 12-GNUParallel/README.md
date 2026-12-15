@@ -9,6 +9,9 @@ by setting the `MY_PARALLEL_OPTS` variable. We use the Slurm environment variabl
 `SLURM_NTASKS_PER_NODE` to set this, and we ask for the logging to go to a file
 which contains the job id.
 
+The example should run on the Taskfarm as-is. There is a sample of what the job output produces
+in the file `parallel-log-example.log` as well.
+
 ## GNU parallel further examples
 
 Rather than repeat our own content here, for more examples
